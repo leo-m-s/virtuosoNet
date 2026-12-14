@@ -14,6 +14,7 @@ ckpt_path = hf_hub_download(
     local_dir=SAVE_DIR,
 )
 hf_hub_download(
+
     repo_id=REPO_ID,
     filename="han_measnote_gru.yml",
     local_dir=SAVE_DIR,
@@ -26,9 +27,11 @@ cmd = [
     "--session_mode=inference",
     f"--checkpoint={ckpt_path}",
     "--yml_path=pretrained_weights/han_measnote_gru/han_measnote_gru.yml",
-    "--xml_path=test_pieces/bps_17_1/musicxml_cleaned.musicxml",
-    "--composer=Beethoven",
-    "--model_code=beethoven",
+    "--xml_path=S:\\WorkLS\\virtuoso_midiPerformance_test\\Beethoven_Op018No1-01.xml",
+    "--composer=Bach",
+    "--model_code=bach",
+    "--boolPedal=True",
+
 ]
 result = subprocess.run(cmd, cwd=Path(__file__).parent)
 sys.exit(result.returncode)

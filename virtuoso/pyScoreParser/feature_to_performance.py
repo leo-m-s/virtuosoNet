@@ -67,6 +67,7 @@ def apply_tempo_perform_features(score, features, start_time=0, predicted=False,
         # else:
             # qpm = 10 ** feat['beat_tempo']
         qpm = 10 ** feat['beat_tempo']
+        #qpm *= 1.5
         # qpm = 10 ** feat.qpm
         divisions = feat['divisions']
 

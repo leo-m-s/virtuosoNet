@@ -17,30 +17,50 @@ class ModelSettingHandler:
 
 
 def handle_args(args):
-  if args.yml_path is not None:
-    config = read_model_setting(args.yml_path)
-    net_param = config.nn_params
-    net_param.input_size = get_input_size_from_training_data(args)
-  else:
-    net_param = torch.load(str(args.checkpoint), map_location='cpu')['network_params']
-    args.yml_path = next(Path(args.checkpoint).parent.glob('*.yml'))
-    config = read_model_setting(args.yml_path)
-  if 'isgn' not in net_param.performance_decoder_name.lower():
-    args.intermediate_loss = False
-  if 'baseline' in net_param.performance_decoder_name.lower():
-    args.tempo_loss_in_note = True
-  args.graph_keys = net_param.graph_keys
-  if hasattr(net_param, 'meas_note'):
-    args.meas_note = net_param.meas_note
-  else:
-    args.meas_note = False
+    if args.yml_path is not None:
+        config = read_model_setting(args.yml_path)
+        net_param = config.nn_params
 
-  if args.session_mode == 'train':
-    data_stats = load_dat(Path(args.data_path)/"stat.pkl")
-  else:
-    data_stats = torch.load(str(args.checkpoint), map_location='cpu')['stats']
-  
-  return args, net_param, data_stats
+        if args.session_mode == 'train':
+            net_param.input_size = get_input_size_from_training_data(args)
+        else:
+            checkpoint = torch.load(
+                str(args.checkpoint),
+                map_location='cpu'
+            )
+            net_param.input_size = checkpoint['network_params'].input_size
+
+    else:
+        checkpoint = torch.load(
+            str(args.checkpoint),
+            map_location='cpu'
+        )
+        net_param = checkpoint['network_params']
+        args.yml_path = next(Path(args.checkpoint).parent.glob('*.yml'))
+        config = read_model_setting(args.yml_path)
+
+    if 'isgn' not in net_param.performance_decoder_name.lower():
+        args.intermediate_loss = False
+
+    if 'baseline' in net_param.performance_decoder_name.lower():
+        args.tempo_loss_in_note = True
+
+    args.graph_keys = net_param.graph_keys
+
+    if hasattr(net_param, 'meas_note'):
+        args.meas_note = net_param.meas_note
+    else:
+        args.meas_note = False
+
+    if args.session_mode == 'train':
+        data_stats = load_dat(Path(args.data_path)/"stat.pkl")
+    else:
+        data_stats = torch.load(
+            str(args.checkpoint),
+            map_location='cpu'
+        )['stats']
+
+    return args, net_param, data_stats
 
 def get_device(args):
   if args.device is None:
